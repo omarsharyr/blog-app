@@ -1,0 +1,16 @@
+[
+  {
+    "id": "3d770ec2-794b-42af-a817-f9d3508062ad",
+    "username": "admin",
+    "email": "admin@modernblog.com",
+    "password_hash": "$2b$12$BMSz7f1Gtee1aOg78VX3..zzVhQWTjtfxyVm.XHXCHq13.YVFhAa2",
+    "role": "admin",
+    "profile": {
+      "display_name": "Administrator",
+      "bio": "Blog administrator",
+      "avatar": null,
+      "social_links": {},
+      "created_at": "2025-09-08T01:50:06.431186"
+    }
+  }
+]
