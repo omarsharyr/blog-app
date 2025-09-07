@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Register - ModernBlog{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1 class="auth-title">
+                    <i class="fas fa-user-plus"></i>
+                    Join ModernBlog
+                </h1>
+                <p class="auth-subtitle">Create your account and start blogging</p>
+            </div>
+            
+            <form method="POST" class="auth-form" id="register-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user"></i>
+                            Username <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            class="form-input auth-input"
+                            placeholder="Choose a username"
+                            required
+                            minlength="3"
+                            maxlength="20"
+                            pattern="[a-zA-Z0-9_]+"
+                            autocomplete="username"
+                        >
+                        <div class="form-help">3-20 characters, letters, numbers, and underscore only</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i>
+                            Email <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input auth-input"
+                            placeholder="your@email.com"
+                            required
+                            autocomplete="email"
+                        >
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock"></i>
+                        Password <span class="required">*</span>
+                    </label>
+                    <div class="password-field">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-input auth-input"
+                            placeholder="Create a strong password"
+                            required
+                            minlength="8"
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength" id="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strength-fill"></div>
+                        </div>
+                        <div class="strength-text" id="strength-text">Enter a password</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm_password" class="form-label">
+                        <i class="fas fa-lock"></i>
+                        Confirm Password <span class="required">*</span>
+                    </label>
+                    <div class="password-field">
+                        <input 
+                            type="password" 
+                            id="confirm_password" 
+                            name="confirm_password" 
+                            class="form-input auth-input"
+                            placeholder="Confirm your password"
+                            required
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="terms" class="checkbox" required>
+                        <span class="checkmark"></span>
+                        I agree to the <a href="#" class="auth-link">Terms of Service</a> and 
+                        <a href="#" class="auth-link">Privacy Policy</a>
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="newsletter" class="checkbox" checked>
+                        <span class="checkmark"></span>
+                        Subscribe to our newsletter for updates
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large auth-btn">
+                    <i class="fas fa-user-plus"></i>
+                    Create Account
+                </button>
+            </form>
+            
+            <div class="auth-divider">
+                <span>or</span>
+            </div>
+            
+            <div class="auth-links">
+                <p>Already have an account? 
+                    <a href="{{ url_for('login') }}" class="auth-link">Sign in here</a>
+                </p>
+            </div>
+        </div>
+        
+        <!-- Features showcase -->
+        <div class="auth-features">
+            <h3>Start Your Journey</h3>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <i class="fas fa-rocket"></i>
+                    <div>
+                        <h4>Get Started Quickly</h4>
+                        <p>Create your first post in minutes</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <h4>Build Community</h4>
+                        <p>Connect with readers and writers</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-mobile-alt"></i>
+                    <div>
+                        <h4>Mobile Friendly</h4>
+                        <p>Write and read on any device</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <h4>Secure & Private</h4>
+                        <p>Your data is safe with us</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const toggle = input.nextElementSibling;
+    const icon = toggle.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Password strength checker
+document.getElementById('password').addEventListener('input', function() {
+    const password = this.value;
+    const strengthBar = document.getElementById('strength-fill');
+    const strengthText = document.getElementById('strength-text');
+    
+    let strength = 0;
+    let text = 'Weak';
+    let color = '#ef4444';
+    
+    if (password.length >= 8) strength += 1;
+    if (password.match(/[a-z]/)) strength += 1;
+    if (password.match(/[A-Z]/)) strength += 1;
+    if (password.match(/[0-9]/)) strength += 1;
+    if (password.match(/[^a-zA-Z0-9]/)) strength += 1;
+    
+    switch (strength) {
+        case 0:
+        case 1:
+            text = 'Very Weak';
+            color = '#ef4444';
+            break;
+        case 2:
+            text = 'Weak';
+            color = '#f59e0b';
+            break;
+        case 3:
+            text = 'Fair';
+            color = '#eab308';
+            break;
+        case 4:
+            text = 'Good';
+            color = '#22c55e';
+            break;
+        case 5:
+            text = 'Strong';
+            color = '#16a34a';
+            break;
+    }
+    
+    const percentage = (strength / 5) * 100;
+    strengthBar.style.width = percentage + '%';
+    strengthBar.style.backgroundColor = color;
+    strengthText.textContent = text;
+    strengthText.style.color = color;
+});
+
+// Form validation
+document.getElementById('register-form').addEventListener('submit', function(e) {
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const terms = document.querySelector('input[name="terms"]').checked;
+    
+    // Username validation
+    if (username.length < 3 || username.length > 20) {
+        e.preventDefault();
+        window.BlogApp.showNotification('Username must be 3-20 characters', 'error');
+        return;
+    }
+    
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+        e.preventDefault();
+        window.BlogApp.showNotification('Username can only contain letters, numbers, and underscore', 'error');
+        return;
+    }
+    
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        e.preventDefault();
+        window.BlogApp.showNotification('Please enter a valid email address', 'error');
+        return;
+    }
+    
+    // Password validation
+    if (password.length < 8) {
+        e.preventDefault();
+        window.BlogApp.showNotification('Password must be at least 8 characters', 'error');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        e.preventDefault();
+        window.BlogApp.showNotification('Passwords do not match', 'error');
+        return;
+    }
+    
+    if (!terms) {
+        e.preventDefault();
+        window.BlogApp.showNotification('Please agree to the Terms of Service', 'error');
+        return;
+    }
+});
+
+// Real-time password confirmation
+document.getElementById('confirm_password').addEventListener('input', function() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = this.value;
+    
+    if (confirmPassword && password !== confirmPassword) {
+        this.setCustomValidity('Passwords do not match');
+        this.classList.add('error');
+    } else {
+        this.setCustomValidity('');
+        this.classList.remove('error');
+    }
+});
+</script>
+{% endblock %}
