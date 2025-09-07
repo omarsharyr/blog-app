@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}{{ blog.title }} - ModernBlog{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Blog Header -->
+    <div class="blog-header">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>{{ blog.title }}</span>
+        </nav>
+        
+        <article class="blog-article">
+            <header class="article-header">
+                <h1 class="article-title">{{ blog.title }}</h1>
+                
+                <div class="article-meta">
+                    <div class="meta-left">
+                        <span class="meta-item">
+                            <i class="fas fa-user"></i>
+                            {{ blog.author }}
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            {{ blog.created_at[:10] }}
+                        </span>
+                        {% if blog.updated_at != blog.created_at %}
+                        <span class="meta-item">
+                            <i class="fas fa-edit"></i>
+                            Updated: {{ blog.updated_at[:10] }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="meta-actions">
+                        <a href="{{ url_for('edit_blog', blog_id=blog.id) }}" class="btn btn-outline btn-small">
+                            <i class="fas fa-edit"></i>
+                            Edit
+                        </a>
+                        <button onclick="deletePost('{{ blog.id }}', '{{ blog.title }}')" class="btn btn-danger btn-small">
+                            <i class="fas fa-trash"></i>
+                            Delete
+                        </button>
+                    </div>
+                </div>
+                
+                {% if blog.tags %}
+                <div class="article-tags">
+                    {% for tag in blog.tags %}
+                    <span class="tag">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </header>
+            
+            <!-- Blog Content -->
+            <div class="article-content">
+                {{ blog.content_html | safe }}
+            </div>
+            
+            <!-- Article Footer -->
+            <footer class="article-footer">
+                <div class="article-nav">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Posts
+                    </a>
+                    
+                    <a href="{{ url_for('new_blog') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Write New Post
+                    </a>
+                </div>
+                
+                <!-- Social Share (Optional) -->
+                <div class="social-share">
+                    <span class="share-text">Share this post:</span>
+                    <a href="#" class="share-btn twitter" onclick="shareOnTwitter()">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="share-btn facebook" onclick="shareOnFacebook()">
+                        <i class="fab fa-facebook"></i>
+                    </a>
+                    <a href="#" class="share-btn linkedin" onclick="shareOnLinkedIn()">
+                        <i class="fab fa-linkedin"></i>
+                    </a>
+                    <button class="share-btn copy" onclick="copyToClipboard()" title="Copy link">
+                        <i class="fas fa-link"></i>
+                    </button>
+                </div>
+            </footer>
+        </article>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Confirm Delete</h3>
+            <button class="modal-close" onclick="closeDeleteModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <p>Are you sure you want to delete "<span id="delete-post-title"></span>"?</p>
+            <p class="text-muted">This action cannot be undone.</p>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
+            <form id="delete-form" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i>
+                    Delete Post
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Delete post functionality
+function deletePost(postId, postTitle) {
+    document.getElementById('delete-post-title').textContent = postTitle;
+    document.getElementById('delete-form').action = `/delete/${postId}`;
+    document.getElementById('delete-modal').style.display = 'flex';
+}
+
+function closeDeleteModal() {
+    document.getElementById('delete-modal').style.display = 'none';
+}
+
+// Social sharing functions
+function shareOnTwitter() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent(document.title);
+    window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+}
+
+function shareOnFacebook() {
+    const url = encodeURIComponent(window.location.href);
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+}
+
+function shareOnLinkedIn() {
+    const url = encodeURIComponent(window.location.href);
+    const title = encodeURIComponent(document.title);
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}&title=${title}`, '_blank');
+}
+
+async function copyToClipboard() {
+    try {
+        await navigator.clipboard.writeText(window.location.href);
+        
+        // Show feedback
+        const copyBtn = document.querySelector('.share-btn.copy');
+        const originalIcon = copyBtn.innerHTML;
+        copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+        copyBtn.style.color = 'var(--success-color)';
+        
+        setTimeout(() => {
+            copyBtn.innerHTML = originalIcon;
+            copyBtn.style.color = '';
+        }, 2000);
+    } catch (err) {
+        console.error('Failed to copy: ', err);
+    }
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('delete-modal');
+    if (event.target === modal) {
+        closeDeleteModal();
+    }
+}
+
+// Initialize syntax highlighting
+document.addEventListener('DOMContentLoaded', function() {
+    hljs.highlightAll();
+});
+</script>
+{% endblock %}
