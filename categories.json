@@ -1,0 +1,30 @@
+[
+  {
+    "id": "d8c0523d-5075-45d2-bd00-eb0ddb637c64",
+    "name": "Technology",
+    "slug": "technology",
+    "description": "Tech-related posts",
+    "color": "#6366f1"
+  },
+  {
+    "id": "4d4d0c13-090e-467a-9b00-4d7d28ebed48",
+    "name": "Lifestyle",
+    "slug": "lifestyle",
+    "description": "Lifestyle and personal posts",
+    "color": "#ec4899"
+  },
+  {
+    "id": "31eb622c-3b32-4220-b5d2-4597483b83f4",
+    "name": "Tutorial",
+    "slug": "tutorial",
+    "description": "How-to guides and tutorials",
+    "color": "#10b981"
+  },
+  {
+    "id": "a70224b8-d820-4f2e-a339-412f73a6bdf8",
+    "name": "News",
+    "slug": "news",
+    "description": "Latest news and updates",
+    "color": "#f59e0b"
+  }
+]
