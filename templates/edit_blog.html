@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Post - ModernBlog{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-container">
+        <!-- Header -->
+        <div class="form-header">
+            <nav class="breadcrumb">
+                <a href="{{ url_for('index') }}">Home</a>
+                <i class="fas fa-chevron-right"></i>
+                <a href="{{ url_for('blog_detail', blog_id=blog.id) }}">{{ blog.title }}</a>
+                <i class="fas fa-chevron-right"></i>
+                <span>Edit</span>
+            </nav>
+            
+            <h1 class="form-title">
+                <i class="fas fa-edit"></i>
+                Edit Post
+            </h1>
+            <p class="form-subtitle">Update your post content and settings</p>
+        </div>
+        
+        <!-- Form -->
+        <form method="POST" class="blog-form" id="blog-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title" class="form-label">
+                        Title <span class="required">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="title" 
+                        name="title" 
+                        class="form-input"
+                        value="{{ blog.title }}"
+                        required
+                        maxlength="200"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="author" class="form-label">Author</label>
+                    <input 
+                        type="text" 
+                        id="author" 
+                        name="author" 
+                        class="form-input"
+                        value="{{ blog.author }}"
+                        maxlength="100"
+                    >
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="tags" class="form-label">Tags</label>
+                <input 
+                    type="text" 
+                    id="tags" 
+                    name="tags" 
+                    class="form-input"
+                    value="{{ blog.tags_str }}"
+                    placeholder="technology, programming, tutorial (comma-separated)"
+                >
+            </div>
+            
+            <!-- Content Editor -->
+            <div class="form-group editor-group">
+                <div class="editor-header">
+                    <label for="content" class="form-label">
+                        Content <span class="required">*</span>
+                    </label>
+                    
+                    <div class="editor-controls">
+                        <button type="button" class="btn btn-outline btn-small" onclick="showMarkdownHelp()">
+                            <i class="fas fa-question-circle"></i>
+                            Markdown Help
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="editor-container">
+                    <div class="editor-tabs">
+                        <button type="button" class="editor-tab active" data-tab="write">
+                            <i class="fas fa-edit"></i>
+                            Write
+                        </button>
+                        <button type="button" class="editor-tab" data-tab="preview">
+                            <i class="fas fa-eye"></i>
+                            Preview
+                        </button>
+                    </div>
+                    
+                    <div class="editor-content">
+                        <textarea 
+                            id="content" 
+                            name="content" 
+                            class="form-textarea editor-textarea"
+                            required
+                            rows="20"
+                        >{{ blog.content }}</textarea>
+                        
+                        <div id="preview-content" class="preview-content" style="display: none;">
+                            <div class="preview-placeholder">
+                                <i class="fas fa-eye"></i>
+                                <p>Click preview to see formatted content</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="editor-toolbar">
+                    <button type="button" class="toolbar-btn" onclick="insertMarkdown('**', '**')" title="Bold">
+                        <i class="fas fa-bold"></i>
+                    </button>
+                    <button type="button" class="toolbar-btn" onclick="insertMarkdown('*', '*')" title="Italic">
+                        <i class="fas fa-italic"></i>
+                    </button>
+                    <button type="button" class="toolbar-btn" onclick="insertMarkdown('`', '`')" title="Code">
+                        <i class="fas fa-code"></i>
+                    </button>
+                    <button type="button" class="toolbar-btn" onclick="insertMarkdown('[', '](url)')" title="Link">
+                        <i class="fas fa-link"></i>
+                    </button>
+                    <button type="button" class="toolbar-btn" onclick="insertMarkdown('## ', '')" title="Heading">
+                        <i class="fas fa-heading"></i>
+                    </button>
+                    <button type="button" class="toolbar-btn" onclick="insertMarkdown('- ', '')" title="List">
+                        <i class="fas fa-list-ul"></i>
+                    </button>
+                    <button type="button" class="toolbar-btn" onclick="insertMarkdown('> ', '')" title="Quote">
+                        <i class="fas fa-quote-left"></i>
+                    </button>
+                    <button type="button" class="toolbar-btn" onclick="insertMarkdown('```\n', '\n```')" title="Code Block">
+                        <i class="fas fa-code"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <a href="{{ url_for('blog_detail', blog_id=blog.id) }}" class="btn btn-outline">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+                
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Update Post
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Markdown Help Modal -->
+<div id="markdown-help-modal" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h3>Markdown Quick Reference</h3>
+            <button class="modal-close" onclick="closeMarkdownHelp()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="markdown-help">
+                <div class="help-section">
+                    <h4>Headers</h4>
+                    <code># H1 Header</code><br>
+                    <code>## H2 Header</code><br>
+                    <code>### H3 Header</code>
+                </div>
+                
+                <div class="help-section">
+                    <h4>Text Formatting</h4>
+                    <code>**Bold Text**</code><br>
+                    <code>*Italic Text*</code><br>
+                    <code>`Inline Code`</code>
+                </div>
+                
+                <div class="help-section">
+                    <h4>Links & Images</h4>
+                    <code>[Link Text](http://example.com)</code><br>
+                    <code>![Image Alt](image-url.jpg)</code>
+                </div>
+                
+                <div class="help-section">
+                    <h4>Lists</h4>
+                    <code>- Unordered item</code><br>
+                    <code>1. Ordered item</code>
+                </div>
+                
+                <div class="help-section">
+                    <h4>Code Blocks</h4>
+                    <code>```python<br>def hello():<br>&nbsp;&nbsp;&nbsp;&nbsp;print("Hello, World!")<br>```</code>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeMarkdownHelp()">Got it!</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let previewTimer;
+
+// Tab switching
+document.querySelectorAll('.editor-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        const tabType = this.dataset.tab;
+        
+        // Update active tab
+        document.querySelectorAll('.editor-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Show/hide content
+        const textarea = document.getElementById('content');
+        const preview = document.getElementById('preview-content');
+        
+        if (tabType === 'write') {
+            textarea.style.display = 'block';
+            preview.style.display = 'none';
+        } else {
+            textarea.style.display = 'none';
+            preview.style.display = 'block';
+            updatePreview();
+        }
+    });
+});
+
+// Live preview update
+document.getElementById('content').addEventListener('input', function() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => {
+        if (document.querySelector('.editor-tab[data-tab="preview"]').classList.contains('active')) {
+            updatePreview();
+        }
+    }, 500);
+});
+
+// Update preview content
+async function updatePreview() {
+    const content = document.getElementById('content').value;
+    const preview = document.getElementById('preview-content');
+    
+    if (!content.trim()) {
+        preview.innerHTML = '<div class="preview-placeholder"><i class="fas fa-eye"></i><p>No content to preview</p></div>';
+        return;
+    }
+    
+    try {
+        const response = await fetch('/preview', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ content: content })
+        });
+        
+        const data = await response.json();
+        preview.innerHTML = data.html;
+        
+        // Re-highlight code blocks
+        preview.querySelectorAll('pre code').forEach(block => {
+            hljs.highlightElement(block);
+        });
+    } catch (error) {
+        console.error('Preview error:', error);
+        preview.innerHTML = '<div class="error">Error generating preview</div>';
+    }
+}
+
+// Toolbar functions
+function insertMarkdown(before, after) {
+    const textarea = document.getElementById('content');
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    const selectedText = text.substring(start, end);
+    
+    const newText = text.substring(0, start) + before + selectedText + after + text.substring(end);
+    textarea.value = newText;
+    
+    // Set cursor position
+    const newCursorPos = start + before.length + selectedText.length + after.length;
+    textarea.setSelectionRange(newCursorPos, newCursorPos);
+    textarea.focus();
+}
+
+// Markdown help modal
+function showMarkdownHelp() {
+    document.getElementById('markdown-help-modal').style.display = 'flex';
+}
+
+function closeMarkdownHelp() {
+    document.getElementById('markdown-help-modal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('markdown-help-modal');
+    if (event.target === modal) {
+        closeMarkdownHelp();
+    }
+}
+</script>
+{% endblock %}
