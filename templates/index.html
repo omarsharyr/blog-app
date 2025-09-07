@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}ModernBlog - Home{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1 class="hero-title">Welcome to ModernBlog</h1>
+        <p class="hero-subtitle">Share your thoughts with the world using beautiful markdown</p>
+        <a href="{{ url_for('new_blog') }}" class="btn btn-primary btn-large">
+            <i class="fas fa-plus"></i>
+            Create Your First Post
+        </a>
+    </section>
+
+    <!-- Blog Posts -->
+    <section class="posts-section">
+        {% if blogs %}
+            <div class="posts-header">
+                <h2>Latest Posts</h2>
+                <div class="posts-count">{{ blogs|length }} post{% if blogs|length != 1 %}s{% endif %}</div>
+            </div>
+            
+            <div class="posts-grid">
+                {% for blog in blogs %}
+                <article class="post-card" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
+                    <div class="post-header">
+                        <h3 class="post-title">
+                            <a href="{{ url_for('blog_detail', blog_id=blog.id) }}">{{ blog.title }}</a>
+                        </h3>
+                        
+                        <div class="post-meta">
+                            <span class="post-author">
+                                <i class="fas fa-user"></i>
+                                {{ blog.author }}
+                            </span>
+                            <span class="post-date">
+                                <i class="fas fa-calendar"></i>
+                                {{ blog.created_at[:10] }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="post-content">
+                        <div class="post-preview">{{ blog.content_preview | safe }}</div>
+                    </div>
+                    
+                    {% if blog.tags %}
+                    <div class="post-tags">
+                        {% for tag in blog.tags %}
+                        <span class="tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="post-actions">
+                        <a href="{{ url_for('blog_detail', blog_id=blog.id) }}" class="btn btn-outline btn-small">
+                            Read More
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        
+                        <div class="post-actions-right">
+                            <a href="{{ url_for('edit_blog', blog_id=blog.id) }}" class="btn-icon" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button onclick="deletePost('{{ blog.id }}', '{{ blog.title }}')" class="btn-icon btn-danger" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h3>No posts yet</h3>
+                <p>Be the first to share your thoughts!</p>
+                <a href="{{ url_for('new_blog') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Create Your First Post
+                </a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Confirm Delete</h3>
+            <button class="modal-close" onclick="closeDeleteModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <p>Are you sure you want to delete "<span id="delete-post-title"></span>"?</p>
+            <p class="text-muted">This action cannot be undone.</p>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
+            <form id="delete-form" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i>
+                    Delete Post
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// AOS Animation Library (Add this to main.js later)
+function initAOS() {
+    const cards = document.querySelectorAll('.post-card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 100}ms`;
+        card.classList.add('fade-in');
+    });
+}
+
+// Delete post functionality
+function deletePost(postId, postTitle) {
+    document.getElementById('delete-post-title').textContent = postTitle;
+    document.getElementById('delete-form').action = `/delete/${postId}`;
+    document.getElementById('delete-modal').style.display = 'flex';
+}
+
+function closeDeleteModal() {
+    document.getElementById('delete-modal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('delete-modal');
+    if (event.target === modal) {
+        closeDeleteModal();
+    }
+}
+
+// Initialize animations when page loads
+document.addEventListener('DOMContentLoaded', initAOS);
+</script>
+{% endblock %}
