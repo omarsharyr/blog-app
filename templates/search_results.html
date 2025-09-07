@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - ModernBlog{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Search Header -->
+    <div class="search-header">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Search Results</span>
+        </nav>
+        
+        <div class="search-info">
+            <h1 class="search-title">
+                <i class="fas fa-search"></i>
+                Search Results
+            </h1>
+            <p class="search-subtitle">
+                Found {{ blogs|length }} result{% if blogs|length != 1 %}s{% endif %} for 
+                <span class="search-query">"{{ query }}"</span>
+            </p>
+        </div>
+        
+        <!-- Search Form -->
+        <form action="{{ url_for('search') }}" method="GET" class="search-form-large">
+            <div class="search-input-group">
+                <input 
+                    type="text" 
+                    name="q" 
+                    value="{{ query }}"
+                    placeholder="Search posts..." 
+                    class="search-input-large"
+                    autofocus
+                >
+                <button type="submit" class="search-btn-large">
+                    <i class="fas fa-search"></i>
+                    Search
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Search Results -->
+    <section class="search-results">
+        {% if blogs %}
+            <div class="posts-grid">
+                {% for blog in blogs %}
+                <article class="post-card search-result" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 50 }}">
+                    <div class="post-header">
+                        <h3 class="post-title">
+                            <a href="{{ url_for('blog_detail', blog_id=blog.id) }}">{{ blog.title }}</a>
+                        </h3>
+                        
+                        <div class="post-meta">
+                            <span class="post-author">
+                                <i class="fas fa-user"></i>
+                                {{ blog.author }}
+                            </span>
+                            <span class="post-date">
+                                <i class="fas fa-calendar"></i>
+                                {{ blog.created_at[:10] }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="post-content">
+                        <div class="post-preview">{{ blog.content_preview | safe }}</div>
+                    </div>
+                    
+                    {% if blog.tags %}
+                    <div class="post-tags">
+                        {% for tag in blog.tags %}
+                        <span class="tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="post-actions">
+                        <a href="{{ url_for('blog_detail', blog_id=blog.id) }}" class="btn btn-outline btn-small">
+                            Read More
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        
+                        <div class="post-actions-right">
+                            <a href="{{ url_for('edit_blog', blog_id=blog.id) }}" class="btn-icon" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button onclick="deletePost('{{ blog.id }}', '{{ blog.title }}')" class="btn-icon btn-danger" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            
+            <!-- Back to all posts -->
+            <div class="search-actions">
+                <a href="{{ url_for('index') }}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i>
+                    View All Posts
+                </a>
+                
+                <a href="{{ url_for('new_blog') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Create New Post
+                </a>
+            </div>
+        {% else %}
+            <!-- No Results -->
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3>No posts found</h3>
+                <p>We couldn't find any posts matching "<strong>{{ query }}</strong>"</p>
+                
+                <div class="search-suggestions">
+                    <h4>Try:</h4>
+                    <ul>
+                        <li>Checking your spelling</li>
+                        <li>Using different keywords</li>
+                        <li>Searching for broader terms</li>
+                        <li>Browsing all posts instead</li>
+                    </ul>
+                </div>
+                
+                <div class="empty-actions">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        View All Posts
+                    </a>
+                    
+                    <a href="{{ url_for('new_blog') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Create New Post
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Confirm Delete</h3>
+            <button class="modal-close" onclick="closeDeleteModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <p>Are you sure you want to delete "<span id="delete-post-title"></span>"?</p>
+            <p class="text-muted">This action cannot be undone.</p>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
+            <form id="delete-form" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i>
+                    Delete Post
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animation initialization
+function initAOS() {
+    const cards = document.querySelectorAll('.search-result');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 50}ms`;
+        card.classList.add('fade-in');
+    });
+}
+
+// Delete post functionality
+function deletePost(postId, postTitle) {
+    document.getElementById('delete-post-title').textContent = postTitle;
+    document.getElementById('delete-form').action = `/delete/${postId}`;
+    document.getElementById('delete-modal').style.display = 'flex';
+}
+
+function closeDeleteModal() {
+    document.getElementById('delete-modal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('delete-modal');
+    if (event.target === modal) {
+        closeDeleteModal();
+    }
+}
+
+// Initialize animations when page loads
+document.addEventListener('DOMContentLoaded', initAOS);
+</script>
+{% endblock %}
